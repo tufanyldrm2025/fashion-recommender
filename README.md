@@ -1,45 +1,69 @@
-# 👗 Fashion Recommender System
+# Fashion Recommender System
 
-Image-based fashion product recommender. Upload a photo of a fashion item and the app returns the most visually similar products from the catalogue.
+A visual fashion recommendation app. Upload a product image and retrieve visually similar items from a catalogue.
 
-Görsel tabanlı moda öneri sistemi: bir ürün fotoğrafı yükleyin, uygulama katalogdaki görsel olarak en benzer ürünleri önerir.
+[Hugging Face model and feature files](https://huggingface.co/tufanyldrm1989/fashion-recommender-model) · [Dataset source](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small)
 
-- 🤗 **Model (Hugging Face):** https://huggingface.co/tufanyldrm1989/fashion-recommender-model
-- 📓 **Training notebook:** `Fashion_Recommender_Model.ipynb` (in the Hugging Face repo)
+## Features
 
-## How it works / Nasıl çalışır
+- Extracts image features with an ImageNet-pretrained ResNet50 model.
+- Uses global max pooling to create a 2,048-dimensional feature vector.
+- Normalizes feature vectors and searches with scikit-learn `NearestNeighbors`.
+- Displays up to five similar catalogue items in a Streamlit interface.
+- Downloads the model and feature files from Hugging Face when they are not available locally.
 
-1. **Feature extraction:** A ResNet50 network pre-trained on ImageNet (without the classification head, followed by global max pooling) turns every product image into a 2048-dimensional vector. Vectors are L2-normalised.
-2. **Similarity search:** `scikit-learn` `NearestNeighbors` (brute force, Euclidean distance) finds the closest vectors to the uploaded image.
-3. **App:** A Streamlit interface shows the uploaded image and the top recommendations.
+## How it works
 
-No extra training is needed; the pre-trained network is used as a feature extractor.
+1. The uploaded image is converted to RGB and resized to 224 × 224.
+2. ResNet50 extracts its visual features.
+3. The feature vector is normalized.
+4. A nearest-neighbor index retrieves the closest catalogue images.
+5. Streamlit displays the recommendations.
 
-## Dataset
+The pretrained ResNet50 is used as a feature extractor. The app does not train the network during a recommendation request.
 
-[Fashion Product Images (Small)](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small) from Kaggle. This repository contains a 3,000-image subset so that it stays small enough to deploy.
+## Requirements
 
-## Project structure
-
-```
-├── app.py                  # Streamlit app
-├── requirements.txt
-├── images/                 # 3,000 catalogue images (subset)
-├── Images_features.pkl     # image feature vectors (also on Hugging Face)
-└── filenames.pkl           # image paths matching the feature vectors
-```
-
-The model files (`resnet50_feature_extractor.keras`, `Images_features.pkl`, `filenames.pkl`) are downloaded automatically from the Hugging Face repository if they are not present locally.
+- Python 3.11 is recommended by the project.
+- Dependencies listed in `requirements.txt`.
+- The catalogue image files must be available in the `images/` directory.
 
 ## Run locally
+
+```bash
+git clone https://github.com/tufanyldrm2025/fashion-recommender.git
+cd fashion-recommender
+python -m venv .venv
+```
+
+Activate the environment, then install and start the app:
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Python 3.11 is recommended for TensorFlow.
+On Windows, activate the environment with `.venv\\Scripts\\activate`. On macOS or Linux, use `source .venv/bin/activate`.
 
-## Result
+If the app reports that no catalogue images were found, extract the repository's `images.zip` beside `app.py` so that the `images/` directory exists. The model and feature files can be downloaded from the linked Hugging Face repository.
 
-Using a pre-trained ResNet50 and a simple nearest-neighbour search, the system can find products that look similar to a given item. Model and features are saved and published on Hugging Face and used by the Streamlit app.
+## Model and dataset
+
+The catalogue is based on the [Fashion Product Images (Small)](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small) dataset. This repository uses a 3,000-image subset.
+
+The model repository contains the feature extractor and supporting files used by the app:
+- `resnet50_feature_extractor.keras`
+- `Images_features.pkl`
+- `filenames.pkl`
+
+## Screenshots
+
+Screenshots are not currently embedded in this README. Add genuine application screenshots to the repository and embed them here when available.
+
+## Limitations
+
+Recommendations are based on visual similarity, not product metadata, price, availability, or personal preferences. Similar-looking products are not necessarily identical or interchangeable.
+
+## License and dataset terms
+
+Review the license and usage terms of the source dataset and model artifacts before redistribution or commercial use.
